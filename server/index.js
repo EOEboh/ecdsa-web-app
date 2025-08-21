@@ -7,9 +7,9 @@ app.use(cors());
 app.use(express.json());
 
 const balances = {
-  "0x1": 100,
-  "0x2": 50,
-  "0x3": 75,
+  "0xbc14fa8b0f0d60a6df0eb5d8cd4d5111b4859eac": 100,
+  "0x26962f0d0a70ce81cf3e7195e68848681ef66fd8": 50,
+  "0xe133736f9a5289cb49bbae3681e8a848ecd3e24c": 75,
 };
 
 app.get("/balance/:address", (req, res) => {
