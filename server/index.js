@@ -7,14 +7,16 @@ app.use(cors());
 app.use(express.json());
 
 const balances = {
-  "0xbc14fa8b0f0d60a6df0eb5d8cd4d5111b4859eac": 100,
-  "0x26962f0d0a70ce81cf3e7195e68848681ef66fd8": 50,
-  "0xe133736f9a5289cb49bbae3681e8a848ecd3e24c": 75,
+  "0x44cb64b5bd65b70bedc90eb6e742750626a1e1f8": 100,
+  "0x56ee257c67cb9a903492f163ef55425b2729d12b": 50,
+  "0x4a250ae32e90091de575637526ffafc3da075df9": 75,
 };
 
 app.get("/balance/:address", (req, res) => {
   const { address } = req.params;
   const balance = balances[address] || 0;
+  console.log("check", balances[address]);
+
   res.send({ balance });
 });
 

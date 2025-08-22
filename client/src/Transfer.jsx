@@ -1,7 +1,8 @@
 import { useState } from "react";
 import server from "./server";
+import { signMessage } from "./utils/crypto";
 
-function Transfer({ address, setBalance }) {
+function Transfer({ privateKey, setBalance }) {
   const [sendAmount, setSendAmount] = useState("");
   const [recipient, setRecipient] = useState("");
 
@@ -10,17 +11,38 @@ function Transfer({ address, setBalance }) {
   async function transfer(evt) {
     evt.preventDefault();
 
+    if (!privateKey) {
+      alert("Please enter your private key first!");
+      return;
+    }
+
     try {
+      // Create a unique message for this transaction
+      const nonce = Date.now(); // Simple nonce to prevent replay attacks
+      const message = JSON.stringify({
+        amount: parseInt(sendAmount),
+        recipient,
+        nonce,
+      });
+
+      // Sign the message
+      const { signature, messageHash } = await signMessage(message, privateKey);
+
+      // Send signature and transaction details to server
       const {
         data: { balance },
       } = await server.post(`send`, {
-        sender: address,
+        message,
+        signature,
+        messageHash,
         amount: parseInt(sendAmount),
         recipient,
+        nonce,
       });
+
       setBalance(balance);
     } catch (ex) {
-      alert(ex.response.data.message);
+      alert(ex.response?.data?.message || "Transaction failed!");
     }
   }
 
@@ -34,7 +56,7 @@ function Transfer({ address, setBalance }) {
           placeholder="1, 2, 3..."
           value={sendAmount}
           onChange={setValue(setSendAmount)}
-        ></input>
+        />
       </label>
 
       <label>
@@ -43,7 +65,7 @@ function Transfer({ address, setBalance }) {
           placeholder="Type an address, for example: 0x2"
           value={recipient}
           onChange={setValue(setRecipient)}
-        ></input>
+        />
       </label>
 
       <input type="submit" className="button" value="Transfer" />
